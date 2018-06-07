@@ -83,7 +83,7 @@ $  ./run-docker-release.sh 6.0.0.Alpha2-SNAPSHOT 6.0.0.Alpha2 6.0.0.Alpha3-SNAPS
 
 ## User input
 
-The user will have to confirm or type input 3 times during the script:
+The user will have to confirm or type input several times during the script:
 
 1. to confirm the script parameters
 3. to confirm that the remaining SNAPSHOT in Core release are fine

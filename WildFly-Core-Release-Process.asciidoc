@@ -69,7 +69,8 @@ All these steps needs to be done only once.
 Once `wildlfy-core-release` is installed and configured, you can create a release by calling the `run-docker-release.sh` script:
 
 ```
-$ ./run-docker-release.sh <current snapshot> <version to release> <next snapshot> <GitHub user>
+$ ./run-docker-release.sh <current snapshot> <version to release> <next snapshot> \
+                          <GitHub user>
 ```
 
 All parameters are mandatory.
@@ -78,7 +79,8 @@ To walkthrough the release script, let's assume WildFly Core is at `6.0.0.Alpha2
 `6.0.0.Alpha2` before moving on to `6.0.0.Alpha3-SNAPSHOPT`. I will use my GitHub user (`jmesnil`) to push the tag and release branch in my fork of wildfly-core on GitHub:
 
 ```
-$  ./run-docker-release.sh 6.0.0.Alpha2-SNAPSHOT 6.0.0.Alpha2 6.0.0.Alpha3-SNAPSHOT jmesnil
+$  ./run-docker-release.sh 6.0.0.Alpha2-SNAPSHOT 6.0.0.Alpha2 6.0.0.Alpha3-SNAPSHOT \
+                           jmesnil
 ```
 
 ## User input

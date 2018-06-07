@@ -77,7 +77,7 @@ $ ./run-docker-release.sh <current snapshot> <version to release> <next snapshot
 All parameters are mandatory.
 
 To walkthrough the release script, let's assume WildFly Core is at `6.0.0.Alpha2-SNAPSHOT` and we want to release
-`6.0.0.Alpha2` before moving on to `6.0.0.Alpha3-SNAPSHOPT`. I will use my GitHub user (`jmesnil`) to push the tag and release branch in my fork of wildfly-core on GitHub:
+`6.0.0.Alpha2` before moving on to `6.0.0.Alpha3-SNAPSHOT`. I will use my GitHub user (`jmesnil`) to push the tag and release branch in my fork of wildfly-core on GitHub:
 
 ```
 $  ./run-docker-release.sh 6.0.0.Alpha2-SNAPSHOT 6.0.0.Alpha2 6.0.0.Alpha3-SNAPSHOT \

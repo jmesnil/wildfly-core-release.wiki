@@ -23,14 +23,14 @@ for WildFly and WildFly Core.
 
 When the release script is started, Docker will start the container and perform a release
 of WildFly Core.
-All commits/tags will be pushed to the *user* GitHub forks of wildfly and wildfly-core.
+All commits/tags will be pushed to the GitHub *user's forks* of wildfly and wildfly-core.
 The script will also deploy the Maven artifacts in Nexus.
 
 [IMPORTANT]
 ====
-At some point, the script will wait for user to confirm that it has *closed* the staging repository so that the script can build WildFly with the staged release of WildFly Core.
+At some point, the script will wait for user to confirm that the staging repository is *closed* so that the script can build WildFly with the staged release of WildFly Core.
 
-Do not release the staging repository until the script is finished.
+*Do not release the staging repository before the script is finished!*
 ====
 
 At the end of the script, if it is successful:

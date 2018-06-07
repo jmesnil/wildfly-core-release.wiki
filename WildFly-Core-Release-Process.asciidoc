@@ -26,7 +26,7 @@ of WildFly Core.
 All commits/tags will be pushed to the GitHub *user's forks* of wildfly and wildfly-core.
 The script will also deploy the Maven artifacts in Nexus.
 
-[IMPORTANT]
+[CAUTION]
 ====
 At some point, the script will wait for user to confirm that the staging repository is *closed* so that the script can build WildFly with the staged release of WildFly Core.
 
@@ -193,14 +193,40 @@ At that point, WildFly Core will build with all tests for the release with the c
 mvn clean install -Pjboss-release -Prelease -DallTests --fail-at-end
 ```
 
+```
+==================================================================================================
+Doing the WildFly Core build
+==================================================================================================
+...
+```
+
 This takes some time.
+At the end, *if there are any failures in the build*, the script will ask for confirmation to
+proceed with the release
+
+```
+```
+
+Type `y` to continue or `n` to abort.
+
+If there is no failure, the script will continue without asking for confirmation.
 
 #### WildFly Build
 
-WildFly will then be built using the WildFly core version that is in the local Maven repository:
+WildFly will then be built using the WildFly core version that is in the local Maven repository by
+running the command:
 
 ```
 mvn clean install -DallTests -DskipTests -Dversion.org.wildfly.core=<version to release>
+```
+
+Tests are skipped as we know from CI that they pass with the current wildfly-core snapshot.
+
+```
+=================================================================================================="
+Verifying WildFly Full still builds"
+=================================================================================================="
+
 ```
 
 #### Commit and Deployment of WildFly Core release

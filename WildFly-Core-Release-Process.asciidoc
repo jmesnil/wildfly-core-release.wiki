@@ -1,6 +1,18 @@
+ifdef::env-github[]
+:tip-caption: :bulb:
+:note-caption: :information_source:
+:important-caption: :heavy_exclamation_mark:
+:caution-caption: :fire:
+:warning-caption: :warning:
+endif::[]
+
 # Process to Release WildFly Core
 
 WildFly Core uses Docker to automate (with caveats) its release process.
+
+:toc:
+:toc-placement!:
+toc::[]
 
 ## Overview
 
@@ -198,7 +210,7 @@ TODO
 
 #### Confirmation for the Nexus staging repository
 
-Once the user has confirmed that the artifacts are in a staging repository in [Nexus](https://repository.jboss.org/nexus/) *and the staging repository has been closed*,
+Once the user has confirmed that the artifacts are in a staging repository in https://repository.jboss.org/nexus/[Nexus] *and the staging repository has been closed*,
 the script will remove all local WildFly Core artifacts and rebuild WildFly using the artifacts from Nexus:
 
 ```
@@ -252,13 +264,13 @@ $ git fetch jmesnil release_wildfly-core_6.0.0.Alpha2
 $ git push upstream release_wildfly-core_6.0.0.Alpha2:master
 ```
 
-3. Release the staging repository in [Nexus](https://repository.jboss.org/nexus/)
+3. Release the staging repository in https://repository.jboss.org/nexus/[Nexus].
 
 ### JIRA Tasks
 
 #### Cleanup "Pull Request Sent" JIRAs
  
-* Lots of folks don't resolve their issues after their PR is merged. So look for [issues in "Pull Request Sent" state](https://issues.jboss.org/issues/?jql=project%20%3D%20WFCORE%20AND%20status%20%3D%20%22Pull%20Request%20Sent%22%20ORDER%20BY%20priority%20DESC) and resolve any of them where the PR has been merged.
+* Lots of folks don't resolve their issues after their PR is merged. So look for https://issues.jboss.org/issues/?jql=project%20%3D%20WFCORE%20AND%20status%20%3D%20%22Pull%20Request%20Sent%22%20ORDER%20BY%20priority%20DESC[issues in "Pull Request Sent" state] and resolve any of them where the PR has been merged.
  
 * Add the Next Release Version in https://issues.jboss.org/plugins/servlet/project-config/WFCORE/versions
 * Add an entry for the next Fix Version into JIRA if there isn't one already.
@@ -273,7 +285,7 @@ TIP: On the screen above, select the version you've just released, click the Upd
  
 #### Update the CI Tests of Core against Full
  
-Important: Critical step!! If this bit isn't done, our CI runs of core against full will produce meaningless results, possibly leading to hard to unravel regressions!
+WARNING: Critical step!! If this bit isn't done, our CI runs of core against full will produce meaningless results, possibly leading to hard to unravel regressions!
  
 There are 4 CI jobs on brontes that involve running the full testsuite against a snapshot build of core. All of these work by using system property `-Dversion.org.wildfly.core` to override the version of core specified in full's pom.xml. So, edit the configuration settings in the following locations to change the value of the `wildfly.core.version` build parameter from whatever it is to the next version, e.g. in my case from `6.0.0.Alpha2-SNAPSHOT` to `6.0.0.Alpha3-SNAPSHOT`.
  
@@ -282,5 +294,4 @@ There are 4 CI jobs on brontes that involve running the full testsuite against a
  
 There is also a job that allows experimental tests of the EAP dev branch against the latest WildFly Core master or your own topic branches. To make sure it runs correctly, update the 'wildfly.core.upstream.version' param used by the EAP 7 build configs. 
 
-IMPORTANT: DO NOT UPDATE `wildfly.core.version`!!! THAT PARAM SHOULD POINT TO THE MAINTENANCE BRANCH VERSION USED IN CPs. The config is at http://brontes.lab.eng.brq.redhat.com/admin/editProject.html?projectId=eap7&tab=projectParams
-
+WARNING: DO NOT UPDATE `wildfly.core.version`!!! THAT PARAM SHOULD POINT TO THE MAINTENANCE BRANCH VERSION USED IN CPs. The config is at http://brontes.lab.eng.brq.redhat.com/admin/editProject.html?projectId=eap7&tab=projectParams

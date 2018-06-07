@@ -33,6 +33,7 @@ Do not release the staging repository until the script is finished.
 ====
 
 At the end of the script, if it is successful:
+
 * the tag and release branch will be available on the user's GitHub repo for wildfly-core
 * the artifacts will be in a staged repository in Maven
 

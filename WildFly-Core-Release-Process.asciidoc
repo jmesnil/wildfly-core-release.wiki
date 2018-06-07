@@ -218,7 +218,7 @@ the script will remove all local WildFly Core artifacts and rebuild WildFly usin
 TODO
 ```
 
-type `y` (yes) when the staging repository is closed
+Type `y` (yes) when the staging repository is closed.
 
 ```
 TODO
@@ -251,21 +251,21 @@ That means that something can be changed in WildFly core, tests can be run again
 
 Once the script is finished, the release is almost ready and the user have to do the following:
 
-1. Fetch the tag from his repository on GitHub and push it to the WildFly organization:
+* Fetch the tag from his repository on GitHub and push it to the WildFly organization:
 
 ```
 $ git fetch jmesnil --tags
 $ git push upstream <version to release>
 ```
 
-2. Fetch the release branch from his GitHub repository and push it to the WildFly organization
+* Fetch the release branch from his GitHub repository and push it to the WildFly organization
 
 ```
 $ git fetch jmesnil release_wildfly-core_6.0.0.Alpha2
 $ git push upstream release_wildfly-core_6.0.0.Alpha2:master
 ```
 
-3. Release the staging repository in https://repository.jboss.org/nexus/[Nexus].
+* Release the staging repository in https://repository.jboss.org/nexus/[Nexus].
 
 ### JIRA Tasks
 
@@ -296,3 +296,14 @@ There are 4 CI jobs on brontes that involve running the full testsuite against a
 There is also a job that allows experimental tests of the EAP dev branch against the latest WildFly Core master or your own topic branches. To make sure it runs correctly, update the 'wildfly.core.upstream.version' param used by the EAP 7 build configs. 
 
 WARNING: DO NOT UPDATE `wildfly.core.version`!!! THAT PARAM SHOULD POINT TO THE MAINTENANCE BRANCH VERSION USED IN CPs. The config is at http://brontes.lab.eng.brq.redhat.com/admin/editProject.html?projectId=eap7&tab=projectParams
+
+#### Create and merge the PR to update full
+
+* Create a `Component Upgrade`issue in https://issues.jboss.org/projects/WFLY[WildFly JIRA]
+* Create a branch from wildlfy master branch and update the `version.org.wildfly.core` in its `pom.xml`
+* Use the Github UI to create the PR.
+* Once the pull player run against your PR is done, merge the PR.
+ 
+### Relax
+ 
+Enjoy an adult beverage of your choice.

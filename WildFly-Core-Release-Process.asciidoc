@@ -91,7 +91,7 @@ The user will have to confirm or type input several times during the script:
 1. to confirm the script parameters
 3. to confirm that the remaining SNAPSHOT in Core release are fine
 3. to give his SSH key's passphrase
-4. (option) to confirm that the WildFly Core can be released in presence of failures in the test suite.
+4. (optional) to confirm that the WildFly Core can be released if there are failures in the test suite.
 5. to confirm that the artifacts have been deployed in Nexus and the staging repository is *closed*
 
 ### Release Script Walkthrough

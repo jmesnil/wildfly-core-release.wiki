@@ -41,8 +41,8 @@ At the end of the script, if it is successful:
 The user will then have to:
 
 1. push the tag to https://github.com/wildfly/wildfly-core
-2. push the releasr branch to https://github.com/wildfly/wildfly-core's master branch
-3. release the staging repository in Nexus that contains the staged artifacts
+2. push the release branch to https://github.com/wildfly/wildfly-core `master` branch
+3. release the staging repository in Nexus that contains the artifacts
 4. Do the usual JIRA / CI steps described later on.
 
 ## Requirements

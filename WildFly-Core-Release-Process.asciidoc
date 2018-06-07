@@ -1,0 +1,286 @@
+# Process to Release WildFly Core
+
+WildFly Core uses Docker to automate (with caveats) its release process.
+
+## Overview
+
+The release is done inside a Docker container.
+It will use a persistent volume to host a Maven repository and Git repositories
+for WildFly and WildFly Core.
+
+When the release script is started, Docker will start the container and perform a release
+of WildFly Core.
+All commits/tags will be pushed to the *user* GitHub forks of wildfly and wildfly-core.
+The script will also deploy the Maven artifacts in Nexus.
+
+[IMPORTANT]
+====
+At some point, the script will wait for user to confirm that it has *closed* the staging repository so that the script can build WildFly with the staged release of WildFly Core.
+
+Do not release the staging repository until the script is finished.
+====
+
+At the end of the script, if it is successful:
+* the tag and release branch will be available on the user's GitHub repo for wildfly-core
+* the artifacts will be in a staged repository in Maven
+
+The user will then have to:
+
+1. push the tag to https://github.com/wildfly/wildfly-core
+2. push the releasr branch to https://github.com/wildfly/wildfly-core's master branch
+3. release the staging repository in Nexus that contains the staged artifacts
+4. Do the usual JIRA / CI steps described later on.
+
+## Requirements
+
+* Docker installed on your machine
+* Allocate 4GiB of memory to Docker (the test suite requires lots of memory to run).
+
+## Installation and setup of wildfly-core-release
+
+```
+$ git clone git@github.com:jmesnil/wildfly-core-release.git
+$ cd wildlfy-core-release
+# Build the image
+$ docker build -t wildfly-core-release .
+# Create a persistent volume to store the Maven repository
+$ docker volume create --name wfcore-release-maven-repo
+# Create a persistent volume to store the wildfly and wildfly-core checkouts
+$ docker volume create --name wfcore-release-checkouts
+```
+
+All these steps needs to be done only once.
+
+## Creating a new release
+
+Once `wildlfy-core-release` is installed and configured, you can create a release by calling the `run-docker-release.sh` script:
+
+```
+$ ./run-docker-release.sh <current snapshot> <version to release> <next snapshot> <GitHub user>
+```
+
+All parameters are mandatory.
+
+To walkthrough the release script, let's assume WildFly Core is at `6.0.0.Alpha2-SNAPSHOT` and we want to release
+`6.0.0.Alpha2` before moving on to `6.0.0.Alpha3-SNAPSHOPT`. I will use my GitHub user (`jmesnil`) to push the tag and release branch in my fork of wildfly-core on GitHub:
+
+```
+$  ./run-docker-release.sh 6.0.0.Alpha2-SNAPSHOT 6.0.0.Alpha2 6.0.0.Alpha3-SNAPSHOT jmesnil
+```
+
+## User input
+
+The user will have to confirm or type input 3 times during the script:
+
+1. to confirm the script parameters
+3. to confirm that the remaining SNAPSHOT in Core release are fine
+3. to give his SSH key's passphrase
+4. (option) to confirm that the WildFly Core can be released in presence of failures in the test suite.
+5. to confirm that the artifacts have been deployed in Nexus and the staging repository is *closed*
+
+### Release Script Walkthrough
+
+#### Confirmation of the Parameters
+
+The script will ask for a confirmation of the parameters:
+
+```
+==================================================================================================
+You are preparing to release WildFly Core 6.0.0.Alpha2 at git@github.com:jmesnil
+    from 6.0.0.Alpha2-SNAPSHOT
+    and prepare next release 6.0.0.Alpha3-SNAPSHOT
+==================================================================================================
+Continue? [y/n]:
+```
+
+Type `y` (yes) to confirm or `n` to abort the release.
+
+#### Checkout of WildFly and WildFly Core
+
+The script will then use the user credentials (and ask the passphrase for the SSH key) to fetch wildfly and wildfly-core from the wildfly organization.
+It will also add a remote endpoint to the user's fork of wildfly-core (to push the tag and release branch).
+
+It will create a `release_wildfly-core_<version to release>` branch to contains all commits from the release.
+
+```
+==================================================================================================
+The wildfly checkout folder does not exist. Cloning git@github.com:wildfly/wildfly.git
+==================================================================================================
+Cloning into 'wildfly'...
+Enter passphrase for key '/home/wfcore/.ssh/id_rsa':
+```
+
+Type the passphrase for your SSH key.
+
+```
+====================================================
+Adding the remote jmesnil for git@github.com:jmesnil/wildfly.git repository
+====================================================
+==================================================================================================
+The wildfly-core checkout folder does not exist. Cloning git@github.com:wildfly/wildfly-core.git
+==================================================================================================
+Cloning into 'wildfly-core'...
+...
+====================================================
+Adding the remote jmesnil for git@github.com:jmesnil/wildfly-core.git repository
+====================================================
+...
+Switched to a new branch 'release_wildfly-core_6.0.0.Alpha2'
+```
+
+#### Update version in the POMS
+
+The script will then update all WildFly Core POMs to replace the current version with the version to release.
+It will ask for the remaining SNAPSHOTS in the project (that are there for historical reasons).
+
+```
+==================================================================================================
+ Replacing 6.0.0.Alpha2-SNAPSHOT with 6.0.0.Alpha2 in the poms
+==================================================================================================
+
+...
+
+==================================================================================================
+ Modified files
+==================================================================================================
+
+On branch release_wildfly-core_6.0.0.Alpha2
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git checkout -- <file>..." to discard changes in working directory)
+
+        modified:   build-legacy/pom.xml
+        ...
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+==================================================================================================
+ Remaining -SNAPSHOT versions
+==================================================================================================
+
+host-controller/src/test/java/org/jboss/as/domain/controller/operations/ReadMasterDomainModelHandlerTestCase.java:        hostInfo.get(RELEASE_VERSION).se
+t("8.0.0.Alpha1-SNAPSHOT");
+model-test/src/main/java/org/jboss/as/model/test/ModelTestControllerVersion.java:                VERSION = "10.0.0.Alpha5-SNAPSHOT";
+model-test/src/test/java/org/jboss/as/model/test/MavenSettingsTest.java:        Assert.assertEquals("org/wildfly/core/wildfly-version/2.0.5.Final-SN
+APSHOT/wildfly-version-2.0.5.Final-20151222.144931-1", path);
+testsuite/rbac/pom.xml:  -Djboss.home=${workspace_loc:jboss-as-build}/target/jboss-as-9.0.0.Alpha2-SNAPSHOT
+Do the remaining SNAPSHOTs above look correct? [y/n]:
+```
+
+Type `y` (yes) to confirm or `n` to abort the release.
+
+#### WildFly Core Release Build
+
+At that point, WildFly Core will build with all tests for the release with the command:
+
+```
+mvn clean install -Pjboss-release -Prelease -DallTests --fail-at-end
+```
+
+This takes some time.
+
+#### WildFly Build
+
+WildFly will then be built using the WildFly core version that is in the local Maven repository:
+
+```
+mvn clean install -DallTests -DskipTests -Dversion.org.wildfly.core=<version to release>
+```
+
+#### Commit and Deployment of WildFly Core release
+
+The scrip adds a Git commit to the release branch that will be used to create the release.
+WildFly Core artifacts are then deployed in Nexus:
+
+```
+TODO
+```
+
+#### Confirmation for the Nexus staging repository
+
+Once the user has confirmed that the artifacts are in a staging repository in [Nexus](https://repository.jboss.org/nexus/) *and the staging repository has been closed*,
+the script will remove all local WildFly Core artifacts and rebuild WildFly using the artifacts from Nexus:
+
+```
+TODO
+```
+
+type `y` (yes) when the staging repository is closed
+
+```
+TODO
+```
+
+### Tag the release and prepare next version
+
+Once WildFly has been rebuilt with the artifacts from Nexus, the script
+will tag the checkouts of wildfly-core and push the tag to the user's GitHub repository:
+
+```
+TODO
+```
+
+It will then change the POMs version to the next snapshot and push all these commits to the release branch in the 
+user's GitHub repository:
+
+```
+TODO
+```
+
+### After the script
+
+If anything goes wrong before the script is finished, nothing irreversible has been done:
+
+* there are no released artifacts for the version
+* there is no tag in the wildfly GitHub repository
+
+That means that something can be changed in WildFly core, tests can be run again and the version to release can remain the same.
+
+Once the script is finished, the release is almost ready and the user have to do the following:
+
+1. Fetch the tag from his repository on GitHub and push it to the WildFly organization:
+
+```
+$ git fetch jmesnil --tags
+$ git push upstream <version to release>
+```
+
+2. Fetch the release branch from his GitHub repository and push it to the WildFly organization
+
+```
+$ git fetch jmesnil release_wildfly-core_6.0.0.Alpha2
+$ git push upstream release_wildfly-core_6.0.0.Alpha2:master
+```
+
+3. Release the staging repository in [Nexus](https://repository.jboss.org/nexus/)
+
+### JIRA Tasks
+
+#### Cleanup "Pull Request Sent" JIRAs
+ 
+* Lots of folks don't resolve their issues after their PR is merged. So look for [issues in "Pull Request Sent" state](https://issues.jboss.org/issues/?jql=project%20%3D%20WFCORE%20AND%20status%20%3D%20%22Pull%20Request%20Sent%22%20ORDER%20BY%20priority%20DESC) and resolve any of them where the PR has been merged.
+ 
+* Add the Next Release Version in https://issues.jboss.org/plugins/servlet/project-config/WFCORE/versions
+* Add an entry for the next Fix Version into JIRA if there isn't one already.
+ 
+TIP: Select the little rectangle of dots on the left of your new row and drag it to move your release into the proper spot in the sequence of versions.
+ 
+* Release the Current Version
+ 
+TIP: On the screen above, select the version you've just released, click the Update button and choose release. In the dialog, enter the current date. If it asks you what to do with any unresolved issues against the release, choose to move them to the next version (the one you just added.)
+
+### Upgrading WildFly Full
+ 
+#### Update the CI Tests of Core against Full
+ 
+Important: Critical step!! If this bit isn't done, our CI runs of core against full will produce meaningless results, possibly leading to hard to unravel regressions!
+ 
+There are 4 CI jobs on brontes that involve running the full testsuite against a snapshot build of core. All of these work by using system property `-Dversion.org.wildfly.core` to override the version of core specified in full's pom.xml. So, edit the configuration settings in the following locations to change the value of the `wildfly.core.version` build parameter from whatever it is to the next version, e.g. in my case from `6.0.0.Alpha2-SNAPSHOT` to `6.0.0.Alpha3-SNAPSHOT`.
+ 
+* All WFLY jobs that use Wildfly core for testing - https://ci.wildfly.org/admin/editProject.html?projectId=WF&tab=projectParams
+* Pull player job that tests WFCORE PRs against full - https://ci.wildfly.org/admin/editProject.html?projectId=WildFlyCore_PullRequest&tab=projectParams
+ 
+There is also a job that allows experimental tests of the EAP dev branch against the latest WildFly Core master or your own topic branches. To make sure it runs correctly, update the 'wildfly.core.upstream.version' param used by the EAP 7 build configs. 
+
+IMPORTANT: DO NOT UPDATE `wildfly.core.version`!!! THAT PARAM SHOULD POINT TO THE MAINTENANCE BRANCH VERSION USED IN CPs. The config is at http://brontes.lab.eng.brq.redhat.com/admin/editProject.html?projectId=eap7&tab=projectParams
+

@@ -305,24 +305,46 @@ Once WildFly has been rebuilt with the artifacts from Nexus, the script
 will tag the checkouts of wildfly-core and push the tag to the user's GitHub repository:
 
 ```
-TODO
+==================================================================================================
+Create the 6.0.0.Alpha2 tag and push it to jmesnil
+==================================================================================================
 ```
 
 It will then change the POMs version to the next snapshot and push all these commits to the release branch in the 
 user's GitHub repository:
 
 ```
-TODO
+==================================================================================================
+Prepare the next release 6.0.0.Alpha3-SNAPSHOT and push it to jmesnil/release_wildfly-core_6.0.0.Alpha2
+==================================================================================================
 ```
 
-## After the script
+### End of the Script
 
 If anything goes wrong before the script is finished, nothing irreversible has been done:
 
 * there are no released artifacts for the version
 * there is no tag in the wildfly GitHub repository
 
-That means that something can be changed in WildFly core, tests can be run again and the version to release can remain the same.
+That means that something can be changed in WildFly core, tests can be run again and the version to release can remain the same. Otherwise, the script will remind the user of the remaining tasks:
+
+```
+==================================================================================================
+All Done!!! Well, ALMOST....
+==================================================================================================
+See https://developer.jboss.org/wiki/WildFlyCoreReleaseProcess
+1) Push from git@github.com:jmesnil to the wildfly repository:
+   * the 6.0.0.Alpha1 tag
+       git push upstream 6.0.0.Alpha1
+   * the release_wildfly-core_6.0.0.Alpha2 branch to wildfly master branch
+       git push upstream release_wildfly-core_6.0.0.Alpha2:master
+2) Release WildFly Core staging repository in Nexus
+3) Now open a WildFly pull request upgrading the wildfly-core version to 6.0.0.Alpha2
+4) Cleanup/release JIRA, and add the next fix version
+5) Update the CI jobs
+```
+
+## Remaining Tasks after the Script
 
 Once the script is finished, the release is almost ready and the user have to do the following:
 

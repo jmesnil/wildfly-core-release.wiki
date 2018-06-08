@@ -254,10 +254,24 @@ Verifying WildFly Full still builds"
 #### Commit and Deployment of WildFly Core release
 
 The scrip adds a Git commit to the release branch that will be used to create the release.
+
+```
+==================================================================================================
+ Committing the wildfly-core changes, and pushing to the jmesnil/release_wildfly-core_6.0.0.Alpha2 branch
+==================================================================================================
+[release_wildfly-core_6.0.0.Alpha2 07574ad] Prepare for the 6.0.0.Alpha2 release
+...
+To github.com:jmesnil/wildfly-core.git
+ * [new branch]      release_wildfly-core_6.0.0.Alpha2 -> release_wildfly-core_6.0.0.Alpha2
+```
+
 WildFly Core artifacts are then deployed in Nexus:
 
 ```
-TODO
+==================================================================================================
+ Deploying the core release to the staging repository
+==================================================================================================
+...
 ```
 
 #### Confirmation for the Nexus staging repository

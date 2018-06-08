@@ -280,13 +280,23 @@ Once the user has confirmed that the artifacts are in a staging repository in ht
 the script will remove all local WildFly Core artifacts and rebuild WildFly using the artifacts from Nexus:
 
 ```
-TODO
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+...
+==================================================================================================
+Now close the staging repository on Nexus.
+DO NOT RELEASE IT! WildFly will be tested with the version in the staging repository
+==================================================================================================
 ```
 
 Type `y` (yes) when the staging repository is closed.
 
 ```
-TODO
+==================================================================================================
+Deleting all wildfly-core artifacts from the local maven repository, and rebuilding full.
+==================================================================================================
+...
 ```
 
 #### Tag the release and prepare next version

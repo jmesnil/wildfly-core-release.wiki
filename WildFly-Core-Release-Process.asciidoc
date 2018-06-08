@@ -346,13 +346,15 @@ See https://developer.jboss.org/wiki/WildFlyCoreReleaseProcess
 
 ## Remaining Tasks after the Script
 
-Once the script is finished, the release is almost ready and the user have to do the following:
+Once the script is finished, the release is almost ready but there are additional steps to finish the release.
+
+### Push the tag and release branch to wildfly repository
 
 * Fetch the tag from his repository on GitHub and push it to the WildFly organization:
 
 ```
 $ git fetch jmesnil --tags
-$ git push upstream <version to release>
+$ git push upstream release_wildfly-core_6.0.0.Alpha2
 ```
 
 * Fetch the release branch from his GitHub repository and push it to the WildFly organization
@@ -362,9 +364,11 @@ $ git fetch jmesnil release_wildfly-core_6.0.0.Alpha2
 $ git push upstream release_wildfly-core_6.0.0.Alpha2:master
 ```
 
-* Release the staging repository in https://repository.jboss.org/nexus/[Nexus].
+### Release the staging repository in Nexus
 
-## JIRA Tasks
+* Go to https://repository.jboss.org/nexus/[Nexus] and release the closed staging repository that contains the WildFly Core Artifacts
+
+### JIRA Tasks
 
 * Lots of folks don't resolve their issues after their PR is merged. So look for https://issues.jboss.org/issues/?jql=project%20%3D%20WFCORE%20AND%20status%20%3D%20%22Pull%20Request%20Sent%22%20ORDER%20BY%20priority%20DESC[issues in "Pull Request Sent" state] and resolve any of them where the PR has been merged.
  
@@ -377,9 +381,9 @@ TIP: Select the little rectangle of dots on the left of your new row and drag it
  
 TIP: On the screen above, select the version you've just released, click the Update button and choose release. In the dialog, enter the current date. If it asks you what to do with any unresolved issues against the release, choose to move them to the next version (the one you just added.)
 
-## Upgrading WildFly Full
+### Upgrading WildFly Full
  
-### Update the CI Tests of Core against Full
+#### Update the CI Tests of Core against Full
  
 WARNING: Critical step!! If this bit isn't done, our CI runs of core against full will produce meaningless results, possibly leading to hard to unravel regressions!
  
@@ -392,7 +396,7 @@ There is also a job that allows experimental tests of the EAP dev branch against
 
 WARNING: DO NOT UPDATE `wildfly.core.version`!!! THAT PARAM SHOULD POINT TO THE MAINTENANCE BRANCH VERSION USED IN CPs. The config is at http://brontes.lab.eng.brq.redhat.com/admin/editProject.html?projectId=eap7&tab=projectParams
 
-### Create and merge the PR to update full
+#### Create and merge the PR to update full
 
 * Create a `Component Upgrade`issue in https://issues.jboss.org/projects/WFLY[WildFly JIRA]
 * Create a branch from wildlfy master branch and update the `version.org.wildfly.core` in its `pom.xml`

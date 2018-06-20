@@ -354,7 +354,7 @@ Once the script is finished, the release is almost ready but there are additiona
 
 ```
 $ git fetch jmesnil --tags
-$ git push upstream release_wildfly-core_6.0.0.Alpha2
+$ git push upstream 6.0.0.Alpha2
 ```
 
 * Fetch the release branch from his GitHub repository and push it to the WildFly organization

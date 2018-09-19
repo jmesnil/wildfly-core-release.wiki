@@ -398,7 +398,7 @@ WARNING: DO NOT UPDATE `wildfly.core.version`!!! THAT PARAM SHOULD POINT TO THE 
 
 #### Create and merge the PR to update full
 
-* Create a `Component Upgrade`issue in https://issues.jboss.org/projects/WFLY[WildFly JIRA]
+* Create a `Component Upgrade` issue in https://issues.jboss.org/projects/WFLY[WildFly JIRA]
 * Create a branch from wildlfy master branch and update the `version.org.wildfly.core` in its `pom.xml`
 * Use the Github UI to create the PR.
 * Once the pull player run against your PR is done, merge the PR.

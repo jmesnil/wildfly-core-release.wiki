@@ -41,7 +41,7 @@ At the end of the script, if it is successful:
 The user will then have to:
 
 1. push the tag to https://github.com/wildfly/wildfly-core
-2. push the release branch to https://github.com/wildfly/wildfly-core `master` branch
+2. push the release branch to https://github.com/wildfly/wildfly-core `main` branch
 3. release the staging repository in Nexus that contains the artifacts
 4. Do the usual JIRA / CI steps described later on.
 
@@ -361,7 +361,7 @@ $ git push upstream 6.0.0.Alpha2
 
 ```
 $ git fetch jmesnil release_wildfly-core_6.0.0.Alpha2
-$ git push upstream release_wildfly-core_6.0.0.Alpha2:master
+$ git push upstream release_wildfly-core_6.0.0.Alpha2:main
 ```
 
 ### Release the staging repository in Nexus
@@ -392,7 +392,7 @@ There are 4 CI jobs on brontes that involve running the full testsuite against a
 * All WFLY jobs that use Wildfly core for testing - https://ci.wildfly.org/admin/editProject.html?projectId=WF&tab=projectParams
 * Pull player job that tests WFCORE PRs against full - https://ci.wildfly.org/admin/editProject.html?projectId=WildFlyCore_PullRequest&tab=projectParams
  
-There is also a job that allows experimental tests of the EAP dev branch against the latest WildFly Core master or your own topic branches. To make sure it runs correctly, update the 'wildfly.core.upstream.version' param used by the EAP 7 build configs. 
+There is also a job that allows experimental tests of the EAP dev branch against the latest WildFly Core main or your own topic branches. To make sure it runs correctly, update the 'wildfly.core.upstream.version' param used by the EAP 7 build configs. 
 
 WARNING: DO NOT UPDATE `wildfly.core.version`!!! THAT PARAM SHOULD POINT TO THE MAINTENANCE BRANCH VERSION USED IN CPs. The config is at http://brontes.lab.eng.brq.redhat.com/admin/editProject.html?projectId=eap7&tab=projectParams
 
